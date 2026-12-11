@@ -119,7 +119,7 @@ func (t *TLS) MakeConfig(serverName string) (*tls.Config, error) {
 
 	if tlsConfig != nil {
 		if t.Insecure {
-			tlsConfig.InsecureSkipVerify = true
+			tlsConfig.InsecureSkipVerify = true // #nosec G402 -- Skipping verification is an explicit opt-in.
 		} else if t.Ca != "" {
 			caPem, err := loadPemOrFile(t.Ca)
 			if err != nil {
