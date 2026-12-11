@@ -1,6 +1,7 @@
 package database
 
 import (
+	"context"
 	"github.com/icinga/icinga-go-library/config"
 	"github.com/icinga/icinga-go-library/logging"
 	"github.com/stretchr/testify/require"
@@ -119,6 +120,37 @@ func TestNewDbFromConfig_GetAddr(t *testing.T) {
 				RetryConnectorCallbacks{})
 			require.NoError(t, err)
 			require.Equal(t, test.addr, db.GetAddr())
+		})
+	}
+}
+
+func TestDB_StreamedEmpty(t *testing.T) {
+	// The zero DB has no connection, so any statement execution would panic.
+	db := &DB{}
+
+	tests := []struct {
+		name   string
+		stream func(context.Context, <-chan Entity) error
+	}{
+		{"CreateStreamed", func(ctx context.Context, entities <-chan Entity) error {
+			return db.CreateStreamed(ctx, entities)
+		}},
+		{"CreateIgnoreStreamed", func(ctx context.Context, entities <-chan Entity) error {
+			return db.CreateIgnoreStreamed(ctx, entities)
+		}},
+		{"UpsertStreamed", func(ctx context.Context, entities <-chan Entity) error {
+			return db.UpsertStreamed(ctx, entities)
+		}},
+		{"UpdateStreamed", db.UpdateStreamed},
+		{"Upsert.Stream", NewUpsert(db).Stream},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			entities := make(chan Entity)
+			close(entities)
+
+			require.NoError(t, tt.stream(t.Context(), entities))
 		})
 	}
 }
