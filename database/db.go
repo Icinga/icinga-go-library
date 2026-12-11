@@ -738,11 +738,16 @@ func (db *DB) YieldAll(ctx context.Context, factoryFunc EntityFactoryFunc, query
 // Bulk size is controlled via Options.MaxPlaceholdersPerStatement and
 // concurrency is controlled via Options.MaxConnectionsPerTable.
 // Entities for which the query ran successfully will be passed to onSuccess.
+// An empty entities stream is not an error.
 func (db *DB) CreateStreamed(
 	ctx context.Context, entities <-chan Entity, onSuccess ...OnSuccess[Entity],
 ) error {
 	first, forward, err := com.CopyFirst(ctx, entities)
 	if err != nil {
+		if errors.Is(err, com.ErrEmptyStream) {
+			return nil
+		}
+
 		return errors.Wrap(err, "can't copy first entity")
 	}
 
@@ -760,11 +765,16 @@ func (db *DB) CreateStreamed(
 // Bulk size is controlled via Options.MaxPlaceholdersPerStatement and
 // concurrency is controlled via Options.MaxConnectionsPerTable.
 // Entities for which the query ran successfully will be passed to onSuccess.
+// An empty entities stream is not an error.
 func (db *DB) CreateIgnoreStreamed(
 	ctx context.Context, entities <-chan Entity, onSuccess ...OnSuccess[Entity],
 ) error {
 	first, forward, err := com.CopyFirst(ctx, entities)
 	if err != nil {
+		if errors.Is(err, com.ErrEmptyStream) {
+			return nil
+		}
+
 		return errors.Wrap(err, "can't copy first entity")
 	}
 
@@ -782,11 +792,16 @@ func (db *DB) CreateIgnoreStreamed(
 // Bulk size is controlled via Options.MaxPlaceholdersPerStatement and
 // concurrency is controlled via Options.MaxConnectionsPerTable.
 // Entities for which the query ran successfully will be passed to onSuccess.
+// An empty entities stream is not an error.
 func (db *DB) UpsertStreamed(
 	ctx context.Context, entities <-chan Entity, onSuccess ...OnSuccess[Entity],
 ) error {
 	first, forward, err := com.CopyFirst(ctx, entities)
 	if err != nil {
+		if errors.Is(err, com.ErrEmptyStream) {
+			return nil
+		}
+
 		return errors.Wrap(err, "can't copy first entity")
 	}
 
@@ -803,9 +818,14 @@ func (db *DB) UpsertStreamed(
 // The update statement is created using BuildUpdateStmt with the first entity from the entities stream.
 // Bulk size is controlled via Options.MaxRowsPerTransaction and
 // concurrency is controlled via Options.MaxConnectionsPerTable.
+// An empty entities stream is not an error.
 func (db *DB) UpdateStreamed(ctx context.Context, entities <-chan Entity) error {
 	first, forward, err := com.CopyFirst(ctx, entities)
 	if err != nil {
+		if errors.Is(err, com.ErrEmptyStream) {
+			return nil
+		}
+
 		return errors.Wrap(err, "can't copy first entity")
 	}
 	sem := db.GetSemaphoreForTable(TableName(first))

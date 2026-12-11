@@ -182,7 +182,7 @@ func TestCopyFirst(t *testing.T) {
 
 					first, forward, err := CopyFirst(ctx, ch)
 					if st.error {
-						require.Error(t, err)
+						require.ErrorIs(t, err, ErrEmptyStream)
 						require.Nil(t, forward, "forward should be nil")
 						return
 					}

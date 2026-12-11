@@ -54,7 +54,11 @@ func ErrgroupReceiveWrap(g *errgroup.Group, errs <-chan error, format string, ar
 	})
 }
 
+// ErrEmptyStream is returned by CopyFirst if its input channel is closed before it delivers an item.
+var ErrEmptyStream = errors.New("can't copy from closed channel")
+
 // CopyFirst asynchronously forwards all items from input to forward and synchronously returns the first item.
+// If input is closed before it delivers an item, CopyFirst returns ErrEmptyStream.
 func CopyFirst[T any](
 	ctx context.Context, input <-chan T,
 ) (first T, forward <-chan T, err error) {
@@ -68,7 +72,7 @@ func CopyFirst[T any](
 	}
 
 	if !ok {
-		err = errors.New("can't copy from closed channel")
+		err = ErrEmptyStream
 
 		return
 	}

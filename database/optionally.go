@@ -12,6 +12,7 @@ type Upsert interface {
 	// Stream bulk upserts the specified entities via NamedBulkExec.
 	// If not explicitly specified, the upsert statement is created using
 	// BuildUpsertStmt with the first entity from the entities stream.
+	// An empty entities stream is not an error.
 	Stream(ctx context.Context, entities <-chan Entity) error
 }
 
@@ -55,6 +56,10 @@ type upsert struct {
 func (u *upsert) Stream(ctx context.Context, entities <-chan Entity) error {
 	first, forward, err := com.CopyFirst(ctx, entities)
 	if err != nil {
+		if errors.Is(err, com.ErrEmptyStream) {
+			return nil
+		}
+
 		return errors.Wrap(err, "can't copy first entity")
 	}
 
