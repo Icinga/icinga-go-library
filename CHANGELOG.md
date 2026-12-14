@@ -1,5 +1,22 @@
 # Icinga Go Library
 
+## 0.10.1 (2026-12-14)
+
+This Icinga Go Library release contains a few bug fixes and improvements for Icinga Notifications,
+Icinga DB, and Icinga for Kubernetes.
+
+Icinga Notifications related changes:
+
+* notifications/plugin: Support loading of channel configuration options from YAML files. #278
+* notifications/plugin: Support `error` as delivery result detail type. #283
+* notifications/event: Relax event validation to allow sources to close incidents without the `incident` flag. #284
+
+Other changes:
+
+* logging: Add `development` option to enable zap logger development mode. #286
+* database: Return a typed error in `com.CopyFirst` when the source channel is closed without sending any data
+  to allow consumers to distinguish between an empty channel and a real error. #292
+
 ## 0.10.0 (2026-10-29)
 
 This Icinga Go Library release is made for Icinga Notifications v1.0.0 and Icinga DB 1.6.0.
